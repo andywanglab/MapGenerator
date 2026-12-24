@@ -1,0 +1,231 @@
+{
+  "map": {
+    "height": 2048,
+    "num_land_tiles": 268781,
+    "width": 2048
+  },
+  "mini_map": {
+    "height": 1024,
+    "num_land_tiles": 64504,
+    "width": 1024
+  },
+  "name": "Indonesia",
+  "nations": [
+    {
+      "coordinates": [
+        116,
+        729
+      ],
+      "flag": "id",
+      "name": "Aceh",
+      "strength": 2
+    },
+    {
+      "coordinates": [
+        228,
+        788
+      ],
+      "flag": "id",
+      "name": "North Sumatra",
+      "strength": 2
+    },
+    {
+      "coordinates": [
+        298,
+        949
+      ],
+      "flag": "id",
+      "name": "West Sumatra",
+      "strength": 2
+    },
+    {
+      "coordinates": [
+        348,
+        904
+      ],
+      "flag": "id",
+      "name": "Riau",
+      "strength": 2
+    },
+    {
+      "coordinates": [
+        439,
+        1057
+      ],
+      "flag": "id",
+      "name": "South Sumatra",
+      "strength": 2
+    },
+    {
+      "coordinates": [
+        551,
+        1190
+      ],
+      "flag": "id",
+      "name": "Jakarta",
+      "strength": 3
+    },
+    {
+      "coordinates": [
+        688,
+        1224
+      ],
+      "flag": "id",
+      "name": "Central Java",
+      "strength": 2
+    },
+    {
+      "coordinates": [
+        788,
+        1241
+      ],
+      "flag": "id",
+      "name": "East Java",
+      "strength": 3
+    },
+    {
+      "coordinates": [
+        893,
+        1269
+      ],
+      "flag": "id",
+      "name": "Bali",
+      "strength": 1
+    },
+    {
+      "coordinates": [
+        987,
+        1280
+      ],
+      "flag": "id",
+      "name": "West Nusa Tenggara",
+      "strength": 1
+    },
+    {
+      "coordinates": [
+        1136,
+        1282
+      ],
+      "flag": "id",
+      "name": "East Nusa Tenggara",
+      "strength": 1
+    },
+    {
+      "coordinates": [
+        1269,
+        1326
+      ],
+      "flag": "id",
+      "name": "West Timor",
+      "strength": 1
+    },
+    {
+      "coordinates": [
+        705,
+        920
+      ],
+      "flag": "id",
+      "name": "West Kalimantan",
+      "strength": 2
+    },
+    {
+      "coordinates": [
+        837,
+        995
+      ],
+      "flag": "id",
+      "name": "Central Kalimantan",
+      "strength": 2
+    },
+    {
+      "coordinates": [
+        904,
+        1041
+      ],
+      "flag": "id",
+      "name": "South Kalimantan",
+      "strength": 2
+    },
+    {
+      "coordinates": [
+        962,
+        900
+      ],
+      "flag": "id",
+      "name": "East Kalimantan",
+      "strength": 2
+    },
+    {
+      "coordinates": [
+        1277,
+        885
+      ],
+      "flag": "id",
+      "name": "North Sulawesi",
+      "strength": 1
+    },
+    {
+      "coordinates": [
+        1114,
+        975
+      ],
+      "flag": "id",
+      "name": "Central Sulawesi",
+      "strength": 2
+    },
+    {
+      "coordinates": [
+        1090,
+        1099
+      ],
+      "flag": "id",
+      "name": "South Sulawesi",
+      "strength": 2
+    },
+    {
+      "coordinates": [
+        1417,
+        867
+      ],
+      "flag": "id",
+      "name": "North Maluku",
+      "strength": 1
+    },
+    {
+      "coordinates": [
+        1480,
+        1049
+      ],
+      "flag": "id",
+      "name": "Maluku",
+      "strength": 1
+    },
+    {
+      "coordinates": [
+        1642,
+        983
+      ],
+      "flag": "id",
+      "name": "West Papua",
+      "strength": 2
+    },
+    {
+      "coordinates": [
+        1915,
+        1049
+      ],
+      "flag": "id",
+      "name": "Papua",
+      "strength": 2
+    },
+    {
+      "coordinates": [
+        1903,
+        1228
+      ],
+      "flag": "id",
+      "name": "South Papua",
+      "strength": 2
+    }
+  ]
+}

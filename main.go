@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"flag"
 	"fmt"
 	"log"
 	"os"
@@ -39,6 +40,7 @@ var maps = []struct {
 	{Name: "halkidiki"},
 	{Name: "italia"},
 	{Name: "straitofgibraltar"},
+	{Name: "indonesia"},
 	{Name: "big_plains", IsTest: true},
 	{Name: "half_land_half_ocean", IsTest: true},
 	{Name: "ocean_and_land", IsTest: true},
@@ -125,24 +127,33 @@ func processMap(name string, isTest bool) error {
 	return nil
 }
 
-func loadTerrainMaps() error {
+func loadTerrainMaps(onlyMap string) error {
 	var wg sync.WaitGroup
 	errChan := make(chan error, len(maps))
+	matched := 0
 
 	// Process maps concurrently
 	for _, mapItem := range maps {
+		if onlyMap != "" && mapItem.Name != onlyMap {
+			continue
+		}
+		matched++
 		wg.Add(1)
-		go func() {
+		go func(name string, isTest bool) {
 			defer wg.Done()
-			if err := processMap(mapItem.Name, mapItem.IsTest); err != nil {
+			if err := processMap(name, isTest); err != nil {
 				errChan <- err
 			}
-		}()
+		}(mapItem.Name, mapItem.IsTest)
 	}
 
 	// Wait for all goroutines to complete
 	wg.Wait()
 	close(errChan)
+
+	if onlyMap != "" && matched == 0 {
+		return fmt.Errorf("map %q not found in maps list", onlyMap)
+	}
 
 	// Check for errors
 	for err := range errChan {
@@ -155,7 +166,10 @@ func loadTerrainMaps() error {
 }
 
 func main() {
-	if err := loadTerrainMaps(); err != nil {
+	onlyMap := flag.String("map", "", "Optional single map name to generate (default: all maps)")
+	flag.Parse()
+
+	if err := loadTerrainMaps(*onlyMap); err != nil {
 		log.Fatalf("Error generating terrain maps: %v", err)
 	}
 	

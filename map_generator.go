@@ -32,6 +32,7 @@ type TerrainType int
 const (
 	Land TerrainType = iota
 	Water
+	Impassable
 )
 
 type Terrain struct {
@@ -83,14 +84,19 @@ func GenerateMap(args GeneratorArgs) (MapResult, error) {
 	// Process each pixel
 	for x := 0; x < width; x++ {
 		for y := 0; y < height; y++ {
-			_, _, b, a := img.At(x, y).RGBA()
+			r, g, b, a := img.At(x, y).RGBA()
 			// Convert from 16-bit to 8-bit values
-			alpha := uint8(a >> 8)
+			red := uint8(r >> 8)
+			green := uint8(g >> 8)
 			blue := uint8(b >> 8)
+			alpha := uint8(a >> 8)
 
 			if alpha < 20 || blue == 106 {
 				// Transparent or specific blue value = water
 				terrain[x][y] = Terrain{Type: Water}
+			} else if red == 0 && green == 0 && blue == 0 {
+				// Pure black (#000000) = impassable (greyed-out/unplayable) terrain
+				terrain[x][y] = Terrain{Type: Impassable}
 			} else {
 				// Land
 				terrain[x][y] = Terrain{Type: Land}
@@ -172,9 +178,20 @@ func createMiniMap(tm [][]Terrain) [][]Terrain {
 			miniY := y / 2
 			
 			if miniX < miniWidth && miniY < miniHeight {
-				// If any of the 4 tiles has water, mini tile is water
-				if miniMap[miniX][miniY].Type != Water {
-					miniMap[miniX][miniY] = tm[x][y]
+				// Priority matches OpenFront engine: Water > Impassable > Land
+				cur := miniMap[miniX][miniY].Type
+				src := tm[x][y]
+				if cur == Water {
+					continue
+				}
+				if src.Type == Water {
+					miniMap[miniX][miniY] = src
+				} else if cur == Impassable {
+					continue
+				} else if src.Type == Impassable {
+					miniMap[miniX][miniY] = src
+				} else {
+					miniMap[miniX][miniY] = src
 				}
 			}
 		}
@@ -202,8 +219,8 @@ func processShore(terrain [][]Terrain) []Coord {
 						break
 					}
 				}
-			} else {
-				// Water tile adjacent to land is shoreline
+			} else if tile.Type == Water {
+				// Water tile adjacent to passable land is shoreline
 				for _, n := range neighbors {
 					if n.Type == Land {
 						tile.Shoreline = true
@@ -347,8 +364,23 @@ func processWater(terrain [][]Terrain, removeSmall bool) {
 			for w := 1; w < len(waterBodies); w++ {
 				if waterBodies[w].size < minLakeSize {
 					smallLakes++
+					fillType := Land
+					touchesLand := false
+					touchesImpassable := false
 					for _, coord := range waterBodies[w].coords {
-						terrain[coord.X][coord.Y].Type = Land
+						for _, n := range getNeighbors(coord.X, coord.Y, terrain) {
+							if n.Type == Land {
+								touchesLand = true
+							} else if n.Type == Impassable {
+								touchesImpassable = true
+							}
+						}
+					}
+					if touchesImpassable && !touchesLand {
+						fillType = Impassable
+					}
+					for _, coord := range waterBodies[w].coords {
+						terrain[coord.X][coord.Y].Type = fillType
 						terrain[coord.X][coord.Y].Magnitude = 0
 					}
 				}
@@ -450,6 +482,12 @@ func packTerrain(terrain [][]Terrain) (data []byte, numLandTiles int) {
 			tile := terrain[x][y]
 			var packedByte byte = 0
 			
+			if tile.Type == Impassable {
+				// OpenFront official IMPASSABLE_BYTE = LAND_BIT | 31 (0x9F)
+				packedData[y*width+x] = 0b10011111
+				continue
+			}
+			
 			if tile.Type == Land {
 				packedByte |= 0b10000000
 				numLandTiles++
@@ -462,7 +500,7 @@ func packTerrain(terrain [][]Terrain) (data []byte, numLandTiles int) {
 			}
 			
 			if tile.Type == Land {
-				packedByte |= byte(math.Min(math.Ceil(tile.Magnitude), 31))
+				packedByte |= byte(math.Min(math.Ceil(tile.Magnitude), 30))
 			} else {
 				packedByte |= byte(math.Min(math.Ceil(tile.Magnitude/2), 31))
 			}
@@ -508,6 +546,9 @@ type RGBA struct {
 }
 
 func getThumbnailColor(t Terrain) RGBA {
+	if t.Type == Impassable {
+		return RGBA{R: 0, G: 0, B: 0, A: 0}
+	}
 	if t.Type == Water {
 		// Shoreline water
 		if t.Shoreline {
